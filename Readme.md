@@ -19,6 +19,34 @@
 
 ---
 
+## 📊 Current Result
+Measured on the 624 test images with `python scripts/evaluate.py`:
+
+| | Result |
+|---|---|
+| Pneumonia found | 388 of 390 (99 %) |
+| Normal X-rays recognised | 111 of 234 (47 %) |
+| Accuracy | 80.0 % |
+| ROC AUC | 0.959 |
+
+The model misses almost no pneumonia, but reports about half of the normal X-rays as pneumonia. In the cross-validation on the training data (separated by patient) the balanced accuracy was 98 %, so the test images differ clearly from the training images. The next step is to reduce the false alarms.
+
+**What changed:** the first model in `scripts/train.ipynb` answered "pneumonia" for all 624 test images (0 of 234 normal X-rays). Its images were divided by 255 instead of being prepared with `preprocess_input`, so about 70 % of the ResNet50 features were constant. Together with the imbalanced classes (74 % pneumonia) the model learned only the larger class. `scripts/train.py` replaces it.
+
+**Status:** training, evaluation, web app, tests and Docker file are in this repository. Kubernetes, CI/CD, Google Cloud and monitoring in the steps below are a plan, not implemented yet.
+
+### Use it
+```bash
+pip install -r requirements.txt
+streamlit run app/streamlit_app.py
+```
+
+Train again: `pip install -r requirements-train.txt`, then `python scripts/train.py`. Tests: `pytest tests`.
+
+This is a student project, not a medical device.
+
+---
+
 ## 🌐 Context
 Automatic pneumonia detection from chest X-ray images can assist in faster diagnoses, especially in resource-limited environments. This project aims to build a deep learning model capable of classifying chest X-rays as "Pneumonia" or "Normal."
 
