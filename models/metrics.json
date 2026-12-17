@@ -1,0 +1,7 @@
+{
+  "cross_validation_balanced_accuracy": 0.9809131051435762,
+  "accuracy": 0.7996794871794872,
+  "pneumonia_found": "388 of 390",
+  "normal_recognised": "111 of 234",
+  "roc_auc": 0.9587990357221127
+}
