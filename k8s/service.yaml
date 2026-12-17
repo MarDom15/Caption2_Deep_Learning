@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: pneumonia
+spec:
+  selector:
+    app: pneumonia
+  # Streamlit keeps a session, so a visitor must stay on the same pod
+  sessionAffinity: ClientIP
+  ports:
+    - port: 80
+      targetPort: http
