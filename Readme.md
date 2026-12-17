@@ -19,6 +19,8 @@
 
 ---
 
+[![CI/CD](https://github.com/MarDom15/Caption2_Deep_Learning/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/MarDom15/Caption2_Deep_Learning/actions/workflows/ci-cd.yml)
+
 ## 📊 Current Result
 Measured on the 624 test images with `python scripts/evaluate.py`:
 
@@ -33,7 +35,23 @@ The model misses almost no pneumonia, but reports about half of the normal X-ray
 
 **What changed:** the first model in `scripts/train.ipynb` answered "pneumonia" for all 624 test images (0 of 234 normal X-rays). Its images were divided by 255 instead of being prepared with `preprocess_input`, so about 70 % of the ResNet50 features were constant. Together with the imbalanced classes (74 % pneumonia) the model learned only the larger class. `scripts/train.py` replaces it.
 
-**Status:** training, evaluation, web app, tests and Docker file are in this repository. Kubernetes, CI/CD, Google Cloud and monitoring in the steps below are a plan, not implemented yet.
+**Status:** training, evaluation, web app, tests, Docker, Kubernetes files and CI/CD are in this repository. Google Cloud, Jenkins and monitoring in the steps below are a plan, not implemented yet.
+
+### CI/CD and Kubernetes
+[`ci-cd.yml`](.github/workflows/ci-cd.yml) runs for every pull request and every change on `main`:
+
+1. **Test:** unit tests, and the model must reach ROC AUC 0.95 and find 98 % of the pneumonias.
+2. **Deploy:** build the Docker image, deploy it with two pods to a Kubernetes cluster (kind) inside the pipeline, and test the running app.
+3. **Publish** (only `main`): push the tested image to the GitHub container registry.
+
+The cluster exists only during the run; there is no permanent cloud deployment. To use your own cluster:
+
+```bash
+docker build -f dockerfile -t ghcr.io/mardom15/caption2_deep_learning:latest .
+kind load docker-image ghcr.io/mardom15/caption2_deep_learning:latest   # only for kind
+kubectl apply -k k8s
+kubectl port-forward service/pneumonia 8080:80   # then open http://localhost:8080
+```
 
 ### Use it
 ```bash

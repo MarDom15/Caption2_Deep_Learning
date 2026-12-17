@@ -1,4 +1,5 @@
 """Evaluate models/pneumonia.tflite on the 624 test images:  python scripts/evaluate.py"""
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -27,4 +28,12 @@ def evaluate():
 
 
 if __name__ == "__main__":
-    print(json.dumps(evaluate(), indent=2))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--min-auc", type=float, default=0.0)
+    parser.add_argument("--min-recall", type=float, default=0.0, help="share of pneumonias that must be found")
+    args = parser.parse_args()
+    result = evaluate()
+    print(json.dumps(result, indent=2))
+    found, total = map(int, result["pneumonia_found"].split(" of "))
+    if result["roc_auc"] < args.min_auc or found / total < args.min_recall:
+        sys.exit("The model is worse than required.")
